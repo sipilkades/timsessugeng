@@ -523,31 +523,38 @@
       document.getElementById('login-screen').classList.remove('hidden');
     }
 
-    function refreshData() {
-      const btn = document.getElementById('btn-refresh');
-      btn.disabled = true;
-      btn.textContent = 'Menyinkronkan...';
-      callGasApi('refreshServerData', { userObj: currentUser })
-        .then(function(data) {
-          btn.disabled = false;
-          btn.textContent = 'Sinkron Data';
-          kandidatList = data.kandidat || [];
-          votersList = data.voters || [];
-          petugasList = data.petugas || [];
-          rebuildHouseholds();
-          updateSurveyStats();
-          renderHouseholdList();
-          if (mainMap) updateMapMarkers();
-          recalculateAnalytics();
-          if (currentUser.role === 'ADMIN') renderPetugasTable();
-          showToast('Data berhasil disinkronkan!', false);
-        })
-        .catch(function(err) {
-          btn.disabled = false;
-          btn.textContent = 'Sinkron Data';
-          showToast('Gagal sinkron: ' + err.message, true);
-        });
-    }
+function refreshData() {
+   const btn = document.getElementById('btn-refresh');
+   btn.disabled = true;
+   btn.textContent = 'Menyinkronkan...';
+   callGasApi('refreshServerData', { userObj: currentUser })
+     .then(function(data) {
+       btn.disabled = false;
+       btn.textContent = 'Sinkron Data';
+       if (!data || !data.voters) {
+         showToast('Gagal memuat data terbaru dari server.', true);
+         return;
+       }
+       kandidatList = data.kandidat || [];
+       votersList = data.voters || [];
+       petugasList = data.petugas || [];
+       rebuildHouseholds();
+       updateSurveyStats();
+       renderHouseholdList();
+       recalculateAnalytics();
+       if (currentUser.role === 'ADMIN') renderPetugasTable();
+       if (mainMap && !document.getElementById('tab-map').classList.contains('hidden')) {
+         mainMap.invalidateSize();
+         updateMapMarkers();
+       }
+       showToast('Data berhasil disinkronkan!', false);
+     })
+     .catch(function(err) {
+       btn.disabled = false;
+       btn.textContent = 'Sinkron Data';
+       showToast('Gagal sinkron: ' + err.message, true);
+     });
+ }
 
     function initApp(center) {
       document.getElementById('login-screen').classList.add('hidden');
@@ -1054,7 +1061,13 @@
         marker.bindPopup('<div style="min-width:200px;"><strong>RW ' + h.rw + ' / RT ' + h.rt + '</strong><div style="font-size:11px;color:#64748b;margin-bottom:4px;">' + h.alamat + '</div>' + pop + '</div>');
         markersLayer.addLayer(marker);
       });
-
+const bounds = [];
+   markersLayer.eachLayer(function(layer) {
+     if (layer.getLatLng) bounds.push(layer.getLatLng());
+   });
+   if (bounds.length > 0) {
+     mainMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
+   }
       document.getElementById('map-stats-info').textContent = 'Menampilkan ' + count + ' titik rumah terpetakan dari ' + geoHH.length + ' rumah ber-GPS.';
     }
 

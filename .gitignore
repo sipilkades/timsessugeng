@@ -1,0 +1,13 @@
+# Data sensitif pemilih / DPS (jangan di-push ke repository publik!)
+data/*.csv
+data/*.xlsx
+data/*.pdf
+*.csv
+*.xlsx
+*.pdf
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -2,24 +2,32 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>SIPILKADES Desa Sampang 2027</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIPILKADES">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: Arial, Helvetica, sans-serif; background: #f1f5f9; color: #1e293b; line-height: 1.4; }
     .hidden { display: none !important; }
-    
+
     /* Login Screen */
     .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: #0f172a; }
     .login-card { background: #fff; width: 100%; max-width: 400px; border-radius: 14px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
     .login-head { background: #1e3a8a; color: #fff; padding: 22px 18px; text-align: center; }
+    .login-head img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fbbf24; margin-bottom: 8px; object-fit: cover; }
     .login-head h1 { font-size: 18px; font-weight: bold; }
     .login-head p { font-size: 12px; color: #bfdbfe; margin-top: 4px; }
     .login-body { padding: 22px; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 11px; font-weight: bold; text-transform: uppercase; color: #64748b; margin-bottom: 5px; }
-    .input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    .input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; font-family: inherit; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: none; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: #1e3a8a; color: #fff; width: 100%; }
@@ -31,12 +39,14 @@
 
     /* Header & Tabs */
     header { background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 100; }
-    .topbar { max-width: 1200px; margin: 0 auto; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .topbar { max-width: 1200px; margin: 0 auto; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .user-info-wrap { display: flex; align-items: center; gap: 10px; }
+    .avatar-sm { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; background: #334155; }
     .topbar h1 { font-size: 15px; font-weight: bold; color: #fbbf24; }
     .topbar p { font-size: 11px; color: #94a3b8; }
     .tabs { background: #1e293b; display: flex; overflow-x: auto; border-top: 1px solid #334155; }
     .tabs-inner { max-width: 1200px; margin: 0 auto; width: 100%; display: flex; }
-    .tab-btn { padding: 12px 16px; background: none; border: none; border-bottom: 3px solid transparent; color: #cbd5e1; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .tab-btn { padding: 12px 15px; background: none; border: none; border-bottom: 3px solid transparent; color: #cbd5e1; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { border-bottom-color: #fbbf24; color: #fbbf24; background: rgba(255,255,255,0.05); }
 
     /* Layout & Cards */
@@ -54,12 +64,13 @@
     .badge-green { background: #d1fae5; color: #065f46; }
     .badge-amber { background: #fef3c7; color: #92400e; }
     .badge-red { background: #ffe4e6; color: #9f1239; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
     .member-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; font-size: 12px; }
     .member-row:last-child { border-bottom: none; }
 
     /* Map */
     #map { height: 460px; width: 100%; border-radius: 8px; z-index: 1; background: #e2e8f0; }
-    #mini-map { height: 190px; width: 100%; border-radius: 8px; margin-top: 8px; z-index: 1; background: #e2e8f0; }
+    #mini-map { height: 180px; width: 100%; border-radius: 8px; margin-top: 8px; z-index: 1; background: #e2e8f0; }
 
     /* KPI & Tables */
     .kpi-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
@@ -72,25 +83,21 @@
     .bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 4px; }
     .bar-fill { height: 100%; border-radius: 99px; }
 
+    /* Kandidat Profile Cards */
+    .cand-profile-card { border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff; }
+    .cand-banner { padding: 12px 14px; color: #fff; display: flex; align-items: center; gap: 12px; }
+    .cand-photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; background: #e2e8f0; }
+
     /* Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.75); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
-    .modal-box { background: #fff; width: 100%; max-width: 620px; border-radius: 12px; overflow: hidden; max-height: 92vh; display: flex; flex-direction: column; }
+    .modal-box { background: #fff; width: 100%; max-width: 640px; border-radius: 12px; overflow: hidden; max-height: 92vh; display: flex; flex-direction: column; }
     .modal-head { background: #1e3a8a; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
     .modal-body { padding: 16px; overflow-y: auto; flex: 1; }
     .modal-foot { padding: 12px 16px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; }
 
     #toast { position: fixed; top: 16px; right: 16px; z-index: 300; padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: bold; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    .preview-img { max-height: 120px; border-radius: 8px; margin-top: 6px; border: 1px solid #cbd5e1; }
   </style>
-  <link rel="manifest" href="manifest.json">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <meta name="theme-color" content="#1e3a8a">
-<meta name="theme-color" content="#1e3a8a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SIPILKADES">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
 </head>
 <body>
 
@@ -100,6 +107,7 @@
   <div id="login-screen" class="login-wrap">
     <div class="login-card">
       <div class="login-head">
+        <img src="icon-192.png" onerror="this.style.display='none'" alt="Logo">
         <h1>SIPILKADES DESA SAMPANG</h1>
         <p>Peta Elektabilitas, Sebaran Basis & Simulasi Menang 2027</p>
       </div>
@@ -124,11 +132,15 @@
   <div id="app-shell" class="hidden">
     <header>
       <div class="topbar">
-        <div>
-          <h1>SIPILKADES DESA SAMPANG 2027</h1>
-          <p id="user-badge">Memuat profil...</p>
+        <div class="user-info-wrap">
+          <img id="header-avatar" class="avatar-sm" src="icon-192.png" onerror="this.src='icon-192.png'" alt="Profil">
+          <div>
+            <h1>SIPILKADES DESA SAMPANG 2027</h1>
+            <p id="user-badge">Memuat profil...</p>
+          </div>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button onclick="openOwnProfileModal()" class="btn btn-outline btn-sm">Profil Saya</button>
           <button onclick="refreshData()" id="btn-refresh" class="btn btn-outline btn-sm">Sinkron Data</button>
           <button onclick="logout()" class="btn btn-danger btn-sm">Keluar</button>
         </div>
@@ -138,7 +150,9 @@
           <button onclick="switchTab('tab-survey')" id="nav-tab-survey" class="tab-btn active">1. Survei Lapangan & GPS</button>
           <button onclick="switchTab('tab-map')" id="nav-tab-map" class="tab-btn">2. Peta Sebaran & Basis Kuat</button>
           <button onclick="switchTab('tab-sim')" id="nav-tab-sim" class="tab-btn">3. Elektabilitas & Simulasi Menang</button>
-          <button onclick="switchTab('tab-users')" id="nav-tab-users" class="tab-btn hidden">4. Kelola Akun Petugas</button>
+          <button onclick="switchTab('tab-kandidat')" id="nav-tab-kandidat" class="tab-btn">4. Profil & Visi Misi Calon</button>
+          <button onclick="switchTab('tab-kinerja')" id="nav-tab-kinerja" class="tab-btn hidden">5. Kinerja Surveyor</button>
+          <button onclick="switchTab('tab-users')" id="nav-tab-users" class="tab-btn hidden">6. Kelola Akun</button>
         </div>
       </div>
     </header>
@@ -149,7 +163,7 @@
         <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <h2 style="font-size:15px; font-weight:bold;">Pendataan Pemilih per Rumah & Titik GPS</h2>
-            <p style="font-size:12px; color:#64748b;">Klik tombol pada kartu keluarga untuk mengunci titik GPS rumah dan mengisi pilihan anggota keluarga.</p>
+            <p style="font-size:12px; color:#64748b;" id="survey-subtitle-desc">Klik tombol pada kartu keluarga untuk mengunci titik GPS rumah, mengunggah bukti survei, dan mengisi pilihan anggota keluarga.</p>
           </div>
           <div style="background:#eff6ff; padding:10px 14px; border-radius:10px; border:1px solid #bfdbfe;">
             <div style="font-size:11px; color:#1e40af; font-weight:bold;">PROGRES PENDATAAN</div>
@@ -173,6 +187,7 @@
               <option value="BELUM">Belum Disurvei</option>
               <option value="SUDAH">Sudah Disurvei</option>
               <option value="NO_GPS">Belum Ada Titik GPS</option>
+              <option value="HAS_PHOTO">Ada Bukti Foto</option>
             </select>
           </div>
           <div>
@@ -298,14 +313,48 @@
         </div>
       </section>
 
-      <!-- TAB 4: MANAJEMEN PETUGAS (KHUSUS SUPERADMIN) -->
+      <!-- TAB 4: PROFIL & VISI MISI CALON -->
+      <section id="tab-kandidat" class="tab-section hidden">
+        <div class="card">
+          <h2 style="font-size:15px; font-weight:bold;">Profil, Visi & Misi Calon Kepala Desa Sampang 2027</h2>
+          <p style="font-size:12px; color:#64748b;">Dapat dibacakan atau diperlihatkan kepada warga sesaat sebelum menentukan pilihan survei.</p>
+        </div>
+        <div id="kandidat-cards-grid" class="grid-3"></div>
+      </section>
+
+      <!-- TAB 5: KINERJA SURVEYOR (KHUSUS SUPERADMIN, ADMIN, KANDIDAT) -->
+      <section id="tab-kinerja" class="tab-section hidden">
+        <div class="card">
+          <h2 style="font-size:15px; font-weight:bold;">Laporan Keaktifan & Validitas Kinerja Surveyor (Dasar Evaluasi Fee)</h2>
+          <p style="font-size:12px; color:#64748b;">Menampilkan jumlah pemilih & rumah yang disurvei masing-masing petugas beserta kelengkapan titik GPS dan bukti foto lapangan.</p>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Peringkat</th>
+                <th>Petugas Surveyor</th>
+                <th>Wilayah Tugas</th>
+                <th>Pemilih Terdata</th>
+                <th>Rumah Terdata</th>
+                <th>Rumah Ber-GPS</th>
+                <th>Rumah Ber-Foto Bukti</th>
+                <th>Aktivitas Terakhir</th>
+              </tr>
+            </thead>
+            <tbody id="table-kinerja-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 6: MANAJEMEN AKUN (KHUSUS SUPERADMIN & ADMIN) -->
       <section id="tab-users" class="tab-section hidden">
         <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
-            <h2 style="font-size:15px; font-weight:bold;">Manajemen Akun Petugas & Koordinator Wilayah</h2>
-            <p style="font-size:12px; color:#64748b;">Tambah petugas baru, ubah Username/PIN akses, atau hapus akses petugas yang sudah tidak aktif.</p>
+            <h2 style="font-size:15px; font-weight:bold;">Manajemen Akun Admin, Kandidat & Surveyor (RW / RT)</h2>
+            <p style="font-size:12px; color:#64748b;">Kelola hak akses posko, akun khusus Kandidat (Pak Sugeng), serta surveyor lingkup RW maupun RT.</p>
           </div>
-          <button onclick="openPetugasModal()" class="btn btn-primary btn-sm" style="width:auto;">+ Tambah Akun Petugas Baru</button>
+          <button onclick="openPetugasModal()" class="btn btn-primary btn-sm" style="width:auto;">+ Tambah Akun Baru</button>
         </div>
 
         <div class="card" style="overflow-x:auto;">
@@ -313,11 +362,12 @@
             <thead>
               <tr>
                 <th>No</th>
+                <th>Foto</th>
                 <th>Username</th>
                 <th>PIN Akses</th>
-                <th>Nama Petugas</th>
+                <th>Nama Lengkap</th>
                 <th>Hak Akses (Role)</th>
-                <th>Wilayah Tugas</th>
+                <th>Lingkup Wilayah</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -339,6 +389,14 @@
         <button onclick="closeSurveyModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
       </div>
       <div class="modal-body">
+        <!-- Visi Misi Calon untuk Warga -->
+        <div style="margin-bottom:12px;">
+          <button type="button" onclick="toggleVisiMisiInModal()" class="btn btn-warning btn-sm" style="width:100%;">
+            Tampilkan Foto, Visi & Misi Calon ke Warga (Sebelum Memilih)
+          </button>
+          <div id="modal-visimisi-box" class="hidden" style="background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:10px; margin-top:8px; max-height:220px; overflow-y:auto;"></div>
+        </div>
+
         <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <strong style="font-size:12px;">Titik Koordinat Rumah (GPS)</strong>
@@ -356,6 +414,13 @@
           </div>
           <div id="mini-map"></div>
           <p style="font-size:10px; color:#64748b; margin-top:4px;">*Geser pin biru atau klik langsung lokasi rumah pada peta kecil di atas jika koordinat GPS bergeser.</p>
+        </div>
+
+        <!-- Bukti Foto Survei (Opsional) -->
+        <div style="background:#f0fdf4; padding:12px; border-radius:10px; border:1px solid #bbf7d0; margin-bottom:12px;">
+          <strong style="font-size:12px; color:#166534; display:block; margin-bottom:6px;">Foto Bukti Pelaksanaan Survei (Opsional)</strong>
+          <input type="file" id="modal-bukti-file" accept="image/*" capture="environment" onchange="handleImageFile(this, 'modal-bukti-preview', 'bukti')" style="font-size:12px;">
+          <div id="modal-bukti-preview"></div>
         </div>
 
         <div style="background:#eff6ff; padding:10px; border-radius:8px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between;">
@@ -380,40 +445,41 @@
     </div>
   </div>
 
-  <!-- ================= MODAL TAMBAH / EDIT PETUGAS ================= -->
+  <!-- ================= MODAL TAMBAH / EDIT AKUN ================= -->
   <div id="petugas-modal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:440px;">
+    <div class="modal-box" style="max-width:460px;">
       <div class="modal-head">
-        <h3 id="modal-petugas-title" style="font-size:14px; font-weight:bold;">Tambah Akun Petugas</h3>
+        <h3 id="modal-petugas-title" style="font-size:14px; font-weight:bold;">Tambah Akun Baru</h3>
         <button onclick="closePetugasModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
       </div>
       <form id="petugas-form" class="modal-body" autocomplete="off">
         <input type="hidden" id="pet-row" value="0">
         <div class="form-group">
-          <label>Nama Lengkap Petugas / Koordinator</label>
-          <input type="text" id="pet-nama" class="input" placeholder="Contoh: Budi Santoso (Tim RW 01)" required>
+          <label>Nama Lengkap Petugas / Koordinator / Kandidat</label>
+          <input type="text" id="pet-nama" class="input" placeholder="Contoh: Budi Santoso (Tim RT 02)" required>
         </div>
         <div class="grid-2">
           <div class="form-group">
             <label>Username Login</label>
-            <input type="text" id="pet-username" class="input" placeholder="Tanpa spasi, misal: budi_rw01" required>
+            <input type="text" id="pet-username" class="input" placeholder="Tanpa spasi, misal: budi_rt02" required>
           </div>
           <div class="form-group">
             <label>PIN Akses</label>
-            <input type="text" id="pet-pin" class="input" placeholder="Contoh: 482910" required>
+            <input type="text" id="pet-pin" class="input" placeholder="PIN rahasia" required>
           </div>
         </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>Hak Akses (Role)</label>
-            <select id="pet-role" onchange="onPetRoleChange()" class="input">
-              <option value="SURVEYOR">SURVEYOR (Petugas Lapangan)</option>
-              <option value="ADMIN">ADMIN (Superadmin Posko)</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label>Hak Akses (Role)</label>
+          <select id="pet-role" onchange="onPetRoleChange()" class="input">
+            <option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT)</option>
+            <option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Kinerja)</option>
+            <option value="ADMIN">ADMIN (Admin Posko Utama)</option>
+          </select>
+        </div>
+        <div id="pet-wilayah-group" class="grid-2">
           <div class="form-group">
             <label>Wilayah Tugas RW</label>
-            <select id="pet-wilayah" class="input">
+            <select id="pet-wilayah-rw" class="input">
               <option value="001">RW 001</option>
               <option value="002">RW 002</option>
               <option value="003">RW 003</option>
@@ -426,10 +492,86 @@
               <option value="ALL">ALL (Semua RW)</option>
             </select>
           </div>
+          <div class="form-group">
+            <label>Lingkup RT (Pilih ALL jika per RW)</label>
+            <select id="pet-wilayah-rt" class="input">
+              <option value="ALL">ALL (Semua RT dalam RW)</option>
+              <option value="001">RT 001</option>
+              <option value="002">RT 002</option>
+              <option value="003">RT 003</option>
+              <option value="004">RT 004</option>
+              <option value="005">RT 005</option>
+              <option value="006">RT 006</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Foto Profil (Opsional)</label>
+          <input type="file" accept="image/*" onchange="handleImageFile(this, 'pet-foto-preview', 'petugas')" style="font-size:12px;">
+          <div id="pet-foto-preview"></div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
           <button type="button" onclick="closePetugasModal()" class="btn btn-outline btn-sm">Batal</button>
           <button type="submit" id="btn-save-petugas" class="btn btn-primary btn-sm" style="width:auto;">Simpan Akun</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PROFIL SAYA ================= -->
+  <div id="own-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-head">
+        <h3 style="font-size:14px; font-weight:bold;">Profil Saya</h3>
+        <button onclick="closeOwnProfileModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <form id="own-profile-form" class="modal-body">
+        <div class="form-group">
+          <label>Nama Tampilan</label>
+          <input type="text" id="own-nama" class="input" required>
+        </div>
+        <div class="form-group">
+          <label>Upload Foto Profil Baru (Opsional)</label>
+          <input type="file" accept="image/*" onchange="handleImageFile(this, 'own-foto-preview', 'own')" style="font-size:12px;">
+          <div id="own-foto-preview"></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" onclick="closeOwnProfileModal()" class="btn btn-outline btn-sm">Batal</button>
+          <button type="submit" id="btn-save-own" class="btn btn-primary btn-sm" style="width:auto;">Simpan Profil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL EDIT VISI MISI KANDIDAT ================= -->
+  <div id="kandidat-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <h3 style="font-size:14px; font-weight:bold;">Edit Profil, Foto, Visi & Misi Calon</h3>
+        <button onclick="closeKandidatModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <form id="kandidat-form" class="modal-body">
+        <input type="hidden" id="kand-row" value="0">
+        <div class="form-group">
+          <label>Nama Calon Kepala Desa</label>
+          <input type="text" id="kand-nama" class="input" required>
+        </div>
+        <div class="form-group">
+          <label>Foto Resmi Calon (Opsional)</label>
+          <input type="file" accept="image/*" onchange="handleImageFile(this, 'kand-foto-preview', 'kandidat')" style="font-size:12px;">
+          <div id="kand-foto-preview"></div>
+        </div>
+        <div class="form-group">
+          <label>Visi Utama</label>
+          <textarea id="kand-visi" rows="2" placeholder="Tuliskan visi calon..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Misi & Program Unggulan</label>
+          <textarea id="kand-misi" rows="4" placeholder="Tuliskan poin-poin misi calon..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" onclick="closeKandidatModal()" class="btn btn-outline btn-sm">Batal</button>
+          <button type="submit" id="btn-save-kand" class="btn btn-primary btn-sm" style="width:auto;">Simpan Profil Calon</button>
         </div>
       </form>
     </div>
@@ -464,6 +606,7 @@
     let currentPage = 1;
     const ITEMS_PER_PAGE = 24;
 
+    let tempImages = { bukti: '', petugas: '', own: '', kandidat: '' };
     let mainMap = null, markersLayer = null, isSatellite = false, osmTile = null, satTile = null;
     let miniMap = null, miniMarker = null, activeHousehold = null;
 
@@ -473,6 +616,31 @@
       t.style.background = isError ? '#e11d48' : '#059669';
       t.classList.remove('hidden');
       setTimeout(function() { t.classList.add('hidden'); }, 4000);
+    }
+
+    function handleImageFile(inputEl, previewId, key) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 800;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+          tempImages[key] = compressed;
+          document.getElementById(previewId).innerHTML = '<img src="' + compressed + '" class="preview-img">';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function getCandidateMeta(id) {
@@ -529,64 +697,78 @@
       document.getElementById('login-pin').value = '';
       document.getElementById('login-status').textContent = 'Sistem Terbatas Tim Pemenangan & Posko Desa Sampang';
       document.getElementById('nav-tab-users').classList.add('hidden');
+      document.getElementById('nav-tab-kinerja').classList.add('hidden');
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
     }
 
-function refreshData() {
-   const btn = document.getElementById('btn-refresh');
-   btn.disabled = true;
-   btn.textContent = 'Menyinkronkan...';
-   callGasApi('refreshServerData', { userObj: currentUser })
-     .then(function(data) {
-       btn.disabled = false;
-       btn.textContent = 'Sinkron Data';
-       if (!data || !data.voters) {
-         showToast('Gagal memuat data terbaru dari server.', true);
-         return;
-       }
-       kandidatList = data.kandidat || [];
-       votersList = data.voters || [];
-       petugasList = data.petugas || [];
-       rebuildHouseholds();
-       updateSurveyStats();
-       renderHouseholdList();
-       recalculateAnalytics();
-       if (currentUser.role === 'ADMIN') renderPetugasTable();
-       if (mainMap && !document.getElementById('tab-map').classList.contains('hidden')) {
-         mainMap.invalidateSize();
-         updateMapMarkers();
-       }
-       showToast('Data berhasil disinkronkan!', false);
-     })
-     .catch(function(err) {
-       btn.disabled = false;
-       btn.textContent = 'Sinkron Data';
-       showToast('Gagal sinkron: ' + err.message, true);
-     });
- }
+    function refreshData() {
+      const btn = document.getElementById('btn-refresh');
+      btn.disabled = true;
+      btn.textContent = 'Menyinkronkan...';
+      callGasApi('refreshServerData', { userObj: currentUser })
+        .then(function(data) {
+          btn.disabled = false;
+          btn.textContent = 'Sinkron Data';
+          if (!data || !data.voters) {
+            showToast('Gagal memuat data terbaru dari server.', true);
+            return;
+          }
+          kandidatList = data.kandidat || [];
+          votersList = data.voters || [];
+          petugasList = data.petugas || [];
+          rebuildHouseholds();
+          updateSurveyStats();
+          renderHouseholdList();
+          renderKandidatProfiles();
+          recalculateAnalytics();
+          if (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN' || currentUser.role === 'KANDIDAT') renderKinerjaSurveyor();
+          if (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN') renderPetugasTable();
+          if (mainMap && !document.getElementById('tab-map').classList.contains('hidden')) {
+            mainMap.invalidateSize();
+            updateMapMarkers();
+          }
+          showToast('Data berhasil disinkronkan!', false);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = 'Sinkron Data';
+          showToast('Gagal sinkron: ' + err.message, true);
+        });
+    }
 
     function initApp(center) {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
-      const wil = currentUser.wilayah_rw === 'ALL' ? 'Semua Wilayah (RW 001–009)' : 'RW ' + currentUser.wilayah_rw;
-      document.getElementById('user-badge').textContent = currentUser.nama + ' (' + currentUser.role + ') • ' + wil;
 
-      // Tampilkan Tab Kelola Petugas hanya untuk ADMIN
-      if (currentUser.role === 'ADMIN') {
-        document.getElementById('nav-tab-users').classList.remove('hidden');
-        renderPetugasTable();
+      const wilRw = currentUser.wilayah_rw === 'ALL' ? 'Semua Wilayah (RW 001–009)' : 'RW ' + currentUser.wilayah_rw;
+      const wilRt = (currentUser.wilayah_rt && currentUser.wilayah_rt !== 'ALL') ? ' / RT ' + currentUser.wilayah_rt : '';
+      document.getElementById('user-badge').textContent = currentUser.nama + ' (' + currentUser.role + ') • ' + wilRw + wilRt;
+      document.getElementById('header-avatar').src = currentUser.foto || 'icon-192.png';
+
+      const isManager = (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN');
+      const isKandidat = (currentUser.role === 'KANDIDAT');
+
+      document.getElementById('nav-tab-users').classList.toggle('hidden', !isManager);
+      document.getElementById('nav-tab-kinerja').classList.toggle('hidden', !(isManager || isKandidat));
+
+      if (isKandidat) {
+        document.getElementById('survey-subtitle-desc').textContent = 'Mode Pantau Khusus Kandidat (Hanya Lihat Seluruh Data & Bukti Lapangan).';
       } else {
-        document.getElementById('nav-tab-users').classList.add('hidden');
+        document.getElementById('survey-subtitle-desc').textContent = 'Klik tombol pada kartu keluarga untuk mengunci titik GPS rumah, mengunggah bukti survei, dan mengisi pilihan anggota keluarga.';
       }
 
-      switchTab('tab-survey');
       populateDropdowns();
       rebuildHouseholds();
       updateSurveyStats();
       renderHouseholdList();
+      renderKandidatProfiles();
       initMainMap(center);
       recalculateAnalytics();
+      if (isManager || isKandidat) renderKinerjaSurveyor();
+      if (isManager) renderPetugasTable();
+
+      switchTab(isKandidat ? 'tab-sim' : 'tab-survey');
     }
 
     function populateDropdowns() {
@@ -630,7 +812,7 @@ function refreshData() {
       list.forEach(function(v) { rtSet[v.rt] = true; });
       const rts = Object.keys(rtSet).sort();
 
-      rtSel.innerHTML = '<option value="ALL">Semua RT</option>';
+      rtSel.innerHTML = rts.length > 1 ? '<option value="ALL">Semua RT</option>' : '';
       rts.forEach(function(rt) { rtSel.innerHTML += '<option value="' + rt + '">RT ' + rt + '</option>'; });
       currentPage = 1;
       renderHouseholdList();
@@ -645,25 +827,182 @@ function refreshData() {
         setTimeout(function() { mainMap.invalidateSize(); updateMapMarkers(); }, 150);
       }
       if (id === 'tab-sim') recalculateAnalytics();
-      if (id === 'tab-users' && currentUser.role === 'ADMIN') renderPetugasTable();
+      if (id === 'tab-kinerja') renderKinerjaSurveyor();
+      if (id === 'tab-users' && (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN')) renderPetugasTable();
     }
 
-    // ================= MANAJEMEN AKUN PETUGAS (SUPERADMIN) =================
+    // ================= PROFIL & VISI MISI KANDIDAT =================
+    function renderKandidatProfiles() {
+      const isManager = (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN');
+      const grid = document.getElementById('kandidat-cards-grid');
+      const cands = kandidatList.filter(function(k) { return k.id !== 'UNDECIDED'; });
+
+      grid.innerHTML = cands.map(function(k) {
+        const photo = k.foto || 'icon-192.png';
+        return '<div class="cand-profile-card">' +
+          '<div class="cand-banner" style="background:' + k.warna + ';">' +
+            '<img src="' + photo + '" onerror="this.src=\'icon-192.png\'" class="cand-photo">' +
+            '<div>' +
+              '<div style="font-size:11px; opacity:0.9;">NOMOR URUT ' + k.no_urut + '</div>' +
+              '<div style="font-size:15px; font-weight:bold;">' + k.nama + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="padding:14px; font-size:12px;">' +
+            '<div style="margin-bottom:8px;"><strong>VISI:</strong><p style="color:#334155; margin-top:2px;">' + (k.visi || 'Belum diisi.') + '</p></div>' +
+            '<div style="margin-bottom:10px;"><strong>MISI:</strong><p style="color:#334155; white-space:pre-line; margin-top:2px;">' + (k.misi || 'Belum diisi.') + '</p></div>' +
+            (isManager ? '<button onclick="openKandidatModal(' + k.row + ')" class="btn btn-outline btn-sm" style="width:100%;">Edit Foto, Visi & Misi</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openKandidatModal(rowNum) {
+      const k = kandidatList.find(function(x) { return x.row === rowNum; });
+      if (!k) return;
+      tempImages.kandidat = k.foto || '';
+      document.getElementById('kand-row').value = k.row;
+      document.getElementById('kand-nama').value = k.nama;
+      document.getElementById('kand-visi').value = k.visi || '';
+      document.getElementById('kand-misi').value = k.misi || '';
+      document.getElementById('kand-foto-preview').innerHTML = k.foto ? '<img src="' + k.foto + '" class="preview-img">' : '';
+      document.getElementById('kandidat-modal').classList.remove('hidden');
+    }
+
+    function closeKandidatModal() { document.getElementById('kandidat-modal').classList.add('hidden'); }
+
+    document.getElementById('kandidat-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-kand');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      callGasApi('saveKandidatProfile', {
+        authUser: currentUser,
+        kandidatData: {
+          row: Number(document.getElementById('kand-row').value),
+          nama: document.getElementById('kand-nama').value.trim(),
+          visi: document.getElementById('kand-visi').value.trim(),
+          misi: document.getElementById('kand-misi').value.trim(),
+          foto: tempImages.kandidat
+        }
+      }).then(function(res) {
+        btn.disabled = false; btn.textContent = 'Simpan Profil Calon';
+        if (res && res.success) {
+          kandidatList = res.kandidat;
+          renderKandidatProfiles();
+          populateDropdowns();
+          closeKandidatModal();
+          showToast(res.message, false);
+        } else {
+          showToast(res ? res.message : 'Gagal menyimpan.', true);
+        }
+      }).catch(function(err) {
+        btn.disabled = false; btn.textContent = 'Simpan Profil Calon';
+        showToast('Error: ' + err.message, true);
+      });
+    });
+
+    // ================= PROFIL SAYA =================
+    function openOwnProfileModal() {
+      tempImages.own = currentUser.foto || '';
+      document.getElementById('own-nama').value = currentUser.nama;
+      document.getElementById('own-foto-preview').innerHTML = currentUser.foto ? '<img src="' + currentUser.foto + '" class="preview-img">' : '';
+      document.getElementById('own-profile-modal').classList.remove('hidden');
+    }
+    function closeOwnProfileModal() { document.getElementById('own-profile-modal').classList.add('hidden'); }
+
+    document.getElementById('own-profile-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-own');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      callGasApi('updateOwnProfile', {
+        authUser: currentUser,
+        profileData: { nama: document.getElementById('own-nama').value.trim(), foto: tempImages.own }
+      }).then(function(res) {
+        btn.disabled = false; btn.textContent = 'Simpan Profil';
+        if (res && res.success) {
+          currentUser.nama = res.nama;
+          currentUser.foto = res.foto;
+          document.getElementById('header-avatar').src = res.foto || 'icon-192.png';
+          const wilRw = currentUser.wilayah_rw === 'ALL' ? 'Semua Wilayah (RW 001–009)' : 'RW ' + currentUser.wilayah_rw;
+          const wilRt = (currentUser.wilayah_rt && currentUser.wilayah_rt !== 'ALL') ? ' / RT ' + currentUser.wilayah_rt : '';
+          document.getElementById('user-badge').textContent = currentUser.nama + ' (' + currentUser.role + ') • ' + wilRw + wilRt;
+          closeOwnProfileModal();
+          showToast(res.message, false);
+        } else {
+          showToast(res ? res.message : 'Gagal.', true);
+        }
+      }).catch(function(err) {
+        btn.disabled = false; btn.textContent = 'Simpan Profil';
+        showToast('Error: ' + err.message, true);
+      });
+    });
+
+    // ================= KINERJA SURVEYOR (FEE & VALIDASI) =================
+    function renderKinerjaSurveyor() {
+      const tbody = document.getElementById('table-kinerja-body');
+      const statsByName = {};
+
+      petugasList.filter(function(p) { return p.role === 'SURVEYOR'; }).forEach(function(p) {
+        const wil = 'RW ' + p.wilayah_rw + (p.wilayah_rt && p.wilayah_rt !== 'ALL' ? ' / RT ' + p.wilayah_rt : ' (Semua RT)');
+        statsByName[p.nama] = { nama: p.nama, foto: p.foto, wilayah: wil, pemilih: 0, hhSet: {}, gpsSet: {}, fotoSet: {}, lastTime: '-' };
+      });
+
+      votersList.forEach(function(v) {
+        if (!v.calon) return;
+        const sName = v.surveyor || 'Tidak Tercatat';
+        if (!statsByName[sName]) {
+          statsByName[sName] = { nama: sName, foto: '', wilayah: 'RW ' + v.rw, pemilih: 0, hhSet: {}, gpsSet: {}, fotoSet: {}, lastTime: '-' };
+        }
+        const st = statsByName[sName];
+        st.pemilih++;
+        st.hhSet[v.hh] = true;
+        if (v.lat && v.lng) st.gpsSet[v.hh] = true;
+        if (v.bukti_foto) st.fotoSet[v.hh] = true;
+        if (v.waktu && (st.lastTime === '-' || v.waktu > st.lastTime)) st.lastTime = v.waktu;
+      });
+
+      const ranked = Object.values(statsByName).sort(function(a, b) { return b.pemilih - a.pemilih; });
+      if (ranked.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;">Belum ada data aktivitas surveyor.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = ranked.map(function(s, idx) {
+        const hhCnt = Object.keys(s.hhSet).length;
+        const gpsCnt = Object.keys(s.gpsSet).length;
+        const fotoCnt = Object.keys(s.fotoSet).length;
+        return '<tr>' +
+          '<td><strong>#' + (idx + 1) + '</strong></td>' +
+          '<td style="display:flex;align-items:center;gap:8px;"><img src="' + (s.foto || 'icon-192.png') + '" onerror="this.src=\'icon-192.png\'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;"><strong>' + s.nama + '</strong></td>' +
+          '<td>' + s.wilayah + '</td>' +
+          '<td><span class="badge badge-blue">' + s.pemilih + ' Pemilih</span></td>' +
+          '<td>' + hhCnt + ' Rumah</td>' +
+          '<td><span class="badge badge-green">' + gpsCnt + ' Rumah</span></td>' +
+          '<td><span class="badge badge-amber">' + fotoCnt + ' Bukti</span></td>' +
+          '<td style="font-size:11px;color:#64748b;">' + s.lastTime + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // ================= MANAJEMEN AKUN (SUPERADMIN & ADMIN) =================
     function renderPetugasTable() {
       const tbody = document.getElementById('table-petugas-body');
       if (!petugasList || petugasList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;">Belum ada data petugas.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;">Belum ada data akun.</td></tr>';
         return;
       }
       tbody.innerHTML = petugasList.map(function(p, idx) {
         const isSelf = p.username.toLowerCase() === currentUser.username.toLowerCase();
-        const roleBadge = p.role === 'ADMIN'
-          ? '<span class="badge badge-red">ADMIN UTAMA</span>'
-          : '<span class="badge badge-blue">PETUGAS LAPANGAN</span>';
-        const wilLabel = p.wilayah_rw === 'ALL' ? 'Semua RW (001–009)' : 'RW ' + p.wilayah_rw;
+        let roleBadge = '<span class="badge badge-blue">PETUGAS LAPANGAN</span>';
+        if (p.role === 'SUPERADMIN') roleBadge = '<span class="badge badge-red">SUPERADMIN</span>';
+        else if (p.role === 'ADMIN') roleBadge = '<span class="badge badge-amber">ADMIN POSKO</span>';
+        else if (p.role === 'KANDIDAT') roleBadge = '<span class="badge badge-purple">KANDIDAT (VIEW)</span>';
+
+        const wilLabel = p.wilayah_rw === 'ALL' ? 'Semua RW (001–009)' :
+          ('RW ' + p.wilayah_rw + (p.wilayah_rt && p.wilayah_rt !== 'ALL' ? ' / RT ' + p.wilayah_rt : ' (Semua RT)'));
 
         return '<tr>' +
           '<td>' + (idx + 1) + '</td>' +
+          '<td><img src="' + (p.foto || 'icon-192.png') + '" onerror="this.src=\'icon-192.png\'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;"></td>' +
           '<td><strong>' + p.username + '</strong></td>' +
           '<td><code style="background:#f1f5f9;padding:2px 6px;border-radius:4px;font-weight:bold;">' + p.pin + '</code></td>' +
           '<td>' + p.nama + '</td>' +
@@ -671,7 +1010,7 @@ function refreshData() {
           '<td>' + wilLabel + '</td>' +
           '<td style="display:flex;gap:6px;">' +
             '<button onclick="openPetugasModal(' + p.row + ')" class="btn btn-warning btn-sm">Edit</button>' +
-            (isSelf ? '<span style="font-size:11px;color:#94a3b8;align-self:center;">(Akun Aktif)</span>' :
+            (isSelf || p.role === 'SUPERADMIN' ? '<span style="font-size:11px;color:#94a3b8;align-self:center;">(Akun Aktif)</span>' :
               '<button onclick="confirmDeletePetugas(' + p.row + ', \'' + p.username + '\')" class="btn btn-danger btn-sm">Hapus</button>') +
           '</td>' +
         '</tr>';
@@ -680,34 +1019,58 @@ function refreshData() {
 
     function onPetRoleChange() {
       const role = document.getElementById('pet-role').value;
-      const wilSel = document.getElementById('pet-wilayah');
-      if (role === 'ADMIN') {
-        wilSel.value = 'ALL';
-      } else if (wilSel.value === 'ALL') {
-        wilSel.value = '001';
+      const grp = document.getElementById('pet-wilayah-group');
+      if (role === 'ADMIN' || role === 'KANDIDAT' || role === 'SUPERADMIN') {
+        grp.classList.add('hidden');
+        document.getElementById('pet-wilayah-rw').value = 'ALL';
+        document.getElementById('pet-wilayah-rt').value = 'ALL';
+      } else {
+        grp.classList.remove('hidden');
+        if (document.getElementById('pet-wilayah-rw').value === 'ALL') {
+          document.getElementById('pet-wilayah-rw').value = '001';
+        }
       }
     }
 
     function openPetugasModal(editRow) {
+      tempImages.petugas = '';
+      document.getElementById('pet-foto-preview').innerHTML = '';
       if (editRow) {
         const p = petugasList.find(function(x) { return x.row === editRow; });
         if (!p) return;
-        document.getElementById('modal-petugas-title').textContent = 'Edit Akun Petugas';
+        document.getElementById('modal-petugas-title').textContent = 'Edit Akun';
         document.getElementById('pet-row').value = p.row;
         document.getElementById('pet-nama').value = p.nama;
         document.getElementById('pet-username').value = p.username;
         document.getElementById('pet-pin').value = p.pin;
+        if (p.role === 'SUPERADMIN') {
+          document.getElementById('pet-role').innerHTML = '<option value="SUPERADMIN">SUPERADMIN (Akun Utama)</option>';
+        } else {
+          document.getElementById('pet-role').innerHTML =
+            '<option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT)</option>' +
+            '<option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Kinerja)</option>' +
+            '<option value="ADMIN">ADMIN (Admin Posko Utama)</option>';
+        }
         document.getElementById('pet-role').value = p.role;
-        document.getElementById('pet-wilayah').value = p.wilayah_rw;
+        document.getElementById('pet-wilayah-rw').value = p.wilayah_rw;
+        document.getElementById('pet-wilayah-rt').value = p.wilayah_rt || 'ALL';
+        tempImages.petugas = p.foto || '';
+        if (p.foto) document.getElementById('pet-foto-preview').innerHTML = '<img src="' + p.foto + '" class="preview-img">';
       } else {
-        document.getElementById('modal-petugas-title').textContent = 'Tambah Akun Petugas Baru';
+        document.getElementById('modal-petugas-title').textContent = 'Tambah Akun Baru';
         document.getElementById('pet-row').value = '0';
         document.getElementById('pet-nama').value = '';
         document.getElementById('pet-username').value = '';
         document.getElementById('pet-pin').value = '';
+        document.getElementById('pet-role').innerHTML =
+          '<option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT)</option>' +
+          '<option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Kinerja)</option>' +
+          '<option value="ADMIN">ADMIN (Admin Posko Utama)</option>';
         document.getElementById('pet-role').value = 'SURVEYOR';
-        document.getElementById('pet-wilayah').value = '001';
+        document.getElementById('pet-wilayah-rw').value = '001';
+        document.getElementById('pet-wilayah-rt').value = 'ALL';
       }
+      onPetRoleChange();
       document.getElementById('petugas-modal').classList.remove('hidden');
     }
 
@@ -723,7 +1086,9 @@ function refreshData() {
         username: document.getElementById('pet-username').value.trim(),
         pin: document.getElementById('pet-pin').value.trim(),
         role: document.getElementById('pet-role').value,
-        wilayah_rw: document.getElementById('pet-wilayah').value
+        wilayah_rw: document.getElementById('pet-wilayah-rw').value,
+        wilayah_rt: document.getElementById('pet-wilayah-rt').value,
+        foto: tempImages.petugas
       };
 
       const btn = document.getElementById('btn-save-petugas');
@@ -736,6 +1101,10 @@ function refreshData() {
           btn.textContent = 'Simpan Akun';
           if (res && res.success) {
             petugasList = res.petugas || [];
+            if (payload.row === currentUser.row) {
+              currentUser.username = payload.username;
+              currentUser.nama = payload.nama;
+            }
             renderPetugasTable();
             closePetugasModal();
             showToast(res.message, false);
@@ -751,7 +1120,7 @@ function refreshData() {
     });
 
     function confirmDeletePetugas(rowNum, uname) {
-      if (!confirm('Yakin ingin menghapus akun petugas "' + uname + '"? Petugas tersebut tidak akan bisa login lagi.')) return;
+      if (!confirm('Yakin ingin menghapus akun "' + uname + '"? Akun tersebut tidak akan bisa login lagi.')) return;
       callGasApi('deletePetugasAccount', { authUser: currentUser, targetRow: rowNum })
         .then(function(res) {
           if (res && res.success) {
@@ -772,11 +1141,14 @@ function refreshData() {
       householdsMap = {};
       votersList.forEach(function(v) {
         if (!householdsMap[v.hh]) {
-          householdsMap[v.hh] = { hh: v.hh, rw: v.rw, rt: v.rt, alamat: v.alamat, lat: v.lat, lng: v.lng, members: [] };
+          householdsMap[v.hh] = { hh: v.hh, rw: v.rw, rt: v.rt, alamat: v.alamat, lat: v.lat, lng: v.lng, bukti_foto: v.bukti_foto, members: [] };
         }
         if (v.lat && v.lng) {
           householdsMap[v.hh].lat = v.lat;
           householdsMap[v.hh].lng = v.lng;
+        }
+        if (v.bukti_foto) {
+          householdsMap[v.hh].bukti_foto = v.bukti_foto;
         }
         householdsMap[v.hh].members.push(v);
       });
@@ -796,6 +1168,7 @@ function refreshData() {
       const rtF = document.getElementById('filter-survey-rt').value;
       const stF = document.getElementById('filter-survey-status').value;
       const q = document.getElementById('search-survey').value.trim().toLowerCase();
+      const isReadOnly = (currentUser.role === 'KANDIDAT');
 
       let list = Object.values(householdsMap);
       if (rwF !== 'ALL') list = list.filter(function(h) { return h.rw === rwF; });
@@ -803,6 +1176,7 @@ function refreshData() {
       if (stF === 'BELUM') list = list.filter(function(h) { return h.members.some(function(m) { return !m.calon; }); });
       else if (stF === 'SUDAH') list = list.filter(function(h) { return h.members.every(function(m) { return m.calon !== ''; }); });
       else if (stF === 'NO_GPS') list = list.filter(function(h) { return !h.lat || !h.lng; });
+      else if (stF === 'HAS_PHOTO') list = list.filter(function(h) { return !!h.bukti_foto; });
 
       if (q) {
         list = list.filter(function(h) {
@@ -832,21 +1206,27 @@ function refreshData() {
             '</div>';
           }).join('');
 
+          const buktiBtn = h.bukti_foto
+            ? '<a href="' + h.bukti_foto + '" target="_blank" class="badge badge-purple" style="text-decoration:none;margin-left:4px;">Bukti Foto</a>'
+            : '';
+
           return '<div class="hh-card ' + (isDone ? 'done' : '') + '">' +
             '<div>' +
               '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
                 '<div>' +
                   '<span class="badge badge-blue">RW ' + h.rw + ' / RT ' + h.rt + '</span> ' +
                   '<span class="badge ' + (hasGps ? 'badge-green' : 'badge-amber') + '">' + (hasGps ? 'GPS Terkunci' : 'Belum GPS') + '</span>' +
+                  buktiBtn +
                 '</div>' +
                 '<strong style="font-size:11px;">' + doneCnt + '/' + h.members.length + '</strong>' +
               '</div>' +
               '<div style="font-size:13px; font-weight:bold; margin-bottom:8px;">' + (h.alamat || 'Alamat Desa Sampang') + '</div>' +
               '<div style="background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0; margin-bottom:10px;">' + mHtml + '</div>' +
             '</div>' +
-            '<button onclick="openSurveyModal(\'' + h.hh + '\')" class="btn ' + (isDone ? 'btn-outline' : 'btn-primary') + ' btn-sm" style="width:100%;">' +
-              (isDone ? 'Edit Data & Titik GPS' : 'Input Survei & Titik GPS') +
-            '</button>' +
+            (isReadOnly ? '' :
+              '<button onclick="openSurveyModal(\'' + h.hh + '\')" class="btn ' + (isDone ? 'btn-outline' : 'btn-primary') + ' btn-sm" style="width:100%;">' +
+                (isDone ? 'Edit Data, GPS & Bukti Foto' : 'Input Survei, GPS & Bukti Foto') +
+              '</button>') +
           '</div>';
         }).join('');
       }
@@ -862,10 +1242,34 @@ function refreshData() {
 
     function changePage(d) { currentPage += d; renderHouseholdList(); }
 
+    function toggleVisiMisiInModal() {
+      const box = document.getElementById('modal-visimisi-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        const cands = kandidatList.filter(function(k) { return k.id !== 'UNDECIDED'; });
+        box.innerHTML = cands.map(function(k) {
+          return '<div style="border-bottom:1px solid #fde68a; padding-bottom:8px; margin-bottom:8px; font-size:11px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +
+              '<img src="' + (k.foto || 'icon-192.png') + '" onerror="this.src=\'icon-192.png\'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">' +
+              '<strong>No. ' + k.no_urut + ' - ' + k.nama + '</strong>' +
+            '</div>' +
+            '<div><b>Visi:</b> ' + (k.visi || '-') + '</div>' +
+            '<div><b>Misi:</b> ' + (k.misi || '-') + '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
     // MODAL & GPS
     function openSurveyModal(hhId) {
       activeHousehold = householdsMap[hhId];
       if (!activeHousehold) return;
+      tempImages.bukti = activeHousehold.bukti_foto || '';
+      document.getElementById('modal-visimisi-box').classList.add('hidden');
+      document.getElementById('modal-bukti-file').value = '';
+      document.getElementById('modal-bukti-preview').innerHTML = activeHousehold.bukti_foto
+        ? '<img src="' + activeHousehold.bukti_foto + '" class="preview-img">' : '';
+
       document.getElementById('modal-hh-title').textContent = 'Survei Keluarga (' + activeHousehold.hh + ')';
       document.getElementById('modal-hh-subtitle').textContent = activeHousehold.alamat + ' • RW ' + activeHousehold.rw + ' / RT ' + activeHousehold.rt;
       const lat = activeHousehold.lat || -7.5625;
@@ -991,7 +1395,14 @@ function refreshData() {
       const btn = document.getElementById('btn-save-survey');
       btn.disabled = true; btn.textContent = 'Menyimpan...';
 
-      callGasApi('saveHouseholdSurvey', { hh: activeHousehold.hh, lat: lat, lng: lng, surveyor: currentUser.nama, members: members })
+      callGasApi('saveHouseholdSurvey', {
+        hh: activeHousehold.hh,
+        lat: lat,
+        lng: lng,
+        surveyor: currentUser.nama,
+        bukti_foto: tempImages.bukti,
+        members: members
+      })
         .then(function(res) {
           btn.disabled = false; btn.textContent = 'Simpan Data Survei';
           if (res && res.success) {
@@ -1000,12 +1411,16 @@ function refreshData() {
               if (v) {
                 v.calon = mp.calon; v.mantap = mp.mantap; v.hadir = mp.hadir;
                 v.lat = lat ? parseFloat(lat) : null; v.lng = lng ? parseFloat(lng) : null;
+                v.surveyor = currentUser.nama;
+                v.waktu = res.timestamp;
+                v.bukti_foto = res.bukti_foto || '';
               }
             });
             rebuildHouseholds();
             updateSurveyStats();
             renderHouseholdList();
             recalculateAnalytics();
+            if (currentUser.role !== 'SURVEYOR') renderKinerjaSurveyor();
             closeSurveyModal();
             showToast(res.message, false);
           } else {
@@ -1068,16 +1483,19 @@ function refreshData() {
           return '<div style="font-size:11px; border-bottom:1px solid #eee; padding:2px 0;"><b>' + m.nama + '</b> &rarr; <span style="color:' + cm.warna + ';font-weight:bold;">' + cm.nama + '</span> (' + (m.mantap || '-') + ')</div>';
         }).join('');
 
-        marker.bindPopup('<div style="min-width:200px;"><strong>RW ' + h.rw + ' / RT ' + h.rt + '</strong><div style="font-size:11px;color:#64748b;margin-bottom:4px;">' + h.alamat + '</div>' + pop + '</div>');
+        const fotoLink = h.bukti_foto ? '<div style="margin-top:6px;"><a href="' + h.bukti_foto + '" target="_blank" style="font-size:11px;color:#1e3a8a;font-weight:bold;">Lihat Foto Bukti Survei &rarr;</a></div>' : '';
+
+        marker.bindPopup('<div style="min-width:200px;"><strong>RW ' + h.rw + ' / RT ' + h.rt + '</strong><div style="font-size:11px;color:#64748b;margin-bottom:4px;">' + h.alamat + '</div>' + pop + fotoLink + '</div>');
         markersLayer.addLayer(marker);
       });
-const bounds = [];
-   markersLayer.eachLayer(function(layer) {
-     if (layer.getLatLng) bounds.push(layer.getLatLng());
-   });
-   if (bounds.length > 0) {
-     mainMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
-   }
+
+      const bounds = [];
+      markersLayer.eachLayer(function(layer) {
+        if (layer.getLatLng) bounds.push(layer.getLatLng());
+      });
+      if (bounds.length > 0) {
+        mainMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
+      }
       document.getElementById('map-stats-info').textContent = 'Menampilkan ' + count + ' titik rumah terpetakan dari ' + geoHH.length + ' rumah ber-GPS.';
     }
 

@@ -46,7 +46,7 @@
     .topbar p { font-size: 11px; color: #94a3b8; }
     .tabs { background: #1e293b; display: flex; overflow-x: auto; border-top: 1px solid #334155; }
     .tabs-inner { max-width: 1200px; margin: 0 auto; width: 100%; display: flex; }
-    .tab-btn { padding: 12px 15px; background: none; border: none; border-bottom: 3px solid transparent; color: #cbd5e1; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .tab-btn { padding: 12px 14px; background: none; border: none; border-bottom: 3px solid transparent; color: #cbd5e1; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; }
     .tab-btn.active { border-bottom-color: #fbbf24; color: #fbbf24; background: rgba(255,255,255,0.05); }
 
     /* Layout & Cards */
@@ -80,13 +80,15 @@
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     th { background: #f8fafc; font-weight: bold; color: #475569; font-size: 11px; text-transform: uppercase; }
-    .bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 4px; }
-    .bar-fill { height: 100%; border-radius: 99px; }
+    .bar-bg { width: 100%; height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
 
-    /* Kandidat Profile Cards */
+    /* Kandidat & QuickCount Cards */
     .cand-profile-card { border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff; }
     .cand-banner { padding: 12px 14px; color: #fff; display: flex; align-items: center; gap: 12px; }
     .cand-photo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; background: #e2e8f0; }
+    .qc-card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+    .qc-card.verified { border-color: #10b981; background: #ecfdf5; }
 
     /* Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.75); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
@@ -109,7 +111,7 @@
       <div class="login-head">
         <img src="icon-192.png" onerror="this.style.display='none'" alt="Logo">
         <h1>SIPILKADES DESA SAMPANG</h1>
-        <p>Peta Elektabilitas, Sebaran Basis & Simulasi Menang 2027</p>
+        <p>Peta Elektabilitas, Simulasi & Hitung Cepat 2027</p>
       </div>
       <form id="login-form" class="login-body" autocomplete="off">
         <div class="form-group">
@@ -150,9 +152,10 @@
           <button onclick="switchTab('tab-survey')" id="nav-tab-survey" class="tab-btn active">1. Survei Lapangan & GPS</button>
           <button onclick="switchTab('tab-map')" id="nav-tab-map" class="tab-btn">2. Peta Sebaran & Basis Kuat</button>
           <button onclick="switchTab('tab-sim')" id="nav-tab-sim" class="tab-btn">3. Elektabilitas & Simulasi Menang</button>
-          <button onclick="switchTab('tab-kandidat')" id="nav-tab-kandidat" class="tab-btn">4. Profil & Visi Misi Calon</button>
-          <button onclick="switchTab('tab-kinerja')" id="nav-tab-kinerja" class="tab-btn hidden">5. Kinerja Surveyor</button>
-          <button onclick="switchTab('tab-users')" id="nav-tab-users" class="tab-btn hidden">6. Kelola Akun</button>
+          <button onclick="switchTab('tab-qc')" id="nav-tab-qc" class="tab-btn" style="color:#fde047;">4. Hitung Cepat (5 SUBTPS)</button>
+          <button onclick="switchTab('tab-kandidat')" id="nav-tab-kandidat" class="tab-btn">5. Profil & Visi Misi Calon</button>
+          <button onclick="switchTab('tab-kinerja')" id="nav-tab-kinerja" class="tab-btn hidden">6. Kinerja Surveyor</button>
+          <button onclick="switchTab('tab-users')" id="nav-tab-users" class="tab-btn hidden">7. Kelola Akun</button>
         </div>
       </div>
     </header>
@@ -237,7 +240,7 @@
       <!-- TAB 3: SIMULASI MENANG -->
       <section id="tab-sim" class="tab-section hidden">
         <div class="card">
-          <h2 style="font-size:15px; font-weight:bold; margin-bottom:12px;">Parameter Simulasi Potensi Kemenangan (Total DPS: 4.435)</h2>
+          <h2 style="font-size:15px; font-weight:bold; margin-bottom:12px;" id="sim-header-title">Parameter Simulasi Potensi Kemenangan</h2>
           <div class="grid-4">
             <div>
               <label style="font-size:11px; font-weight:bold; color:#64748b;">PARTISIPASI HADIR TPS (%)</label>
@@ -296,7 +299,7 @@
         </div>
 
         <div class="card" style="overflow-x:auto;">
-          <h3 style="font-size:14px; font-weight:bold; margin-bottom:10px;">Pemetaan Kantong Suara & Basis Kuat per RT (31 RT)</h3>
+          <h3 style="font-size:14px; font-weight:bold; margin-bottom:10px;">Pemetaan Kantong Suara & Basis Kuat per RT</h3>
           <table>
             <thead>
               <tr>
@@ -313,16 +316,63 @@
         </div>
       </section>
 
-      <!-- TAB 4: PROFIL & VISI MISI CALON -->
+      <!-- TAB 4: HITUNG CEPAT (QUICK COUNT / REAL COUNT 5 SUBTPS) -->
+      <section id="tab-qc" class="tab-section hidden">
+        <div class="card" style="background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 style="font-size:16px; font-weight:bold; color:#fbbf24;">HITUNG CEPAT (REAL COUNT) PILKADES DESA SAMPANG</h2>
+              <p style="font-size:12px; color:#cbd5e1; margin-top:2px;">Rekapitulasi suara resmi per SUBTPS (Dusun Sampang Lor & Sampang Kidul • Total DPT: 4.754)</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.12); padding:8px 14px; border-radius:8px; text-align:right;">
+              <div style="font-size:10px; color:#fde047; font-weight:bold;">PROGRES DATA SUBTPS</div>
+              <div id="qc-subtps-progress" style="font-size:15px; font-weight:bold;">0 / 5 SUBTPS Masuk</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="kpi-box">
+            <div class="kpi-title">Total Suara Sah Masuk</div>
+            <div class="kpi-val" id="qc-total-sah" style="color:#059669;">0</div>
+            <div class="kpi-sub" id="qc-sah-sub">Dari 0 total suara masuk</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Suara Tidak Sah / Rusak</div>
+            <div class="kpi-val" id="qc-total-tidaksah" style="color:#e11d48;">0</div>
+            <div class="kpi-sub" id="qc-tidaksah-pct">0.0% dari suara masuk</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Partisipasi Pemilih Masuk</div>
+            <div class="kpi-val" id="qc-partisipasi-pct" style="color:#1e3a8a;">0.0%</div>
+            <div class="kpi-sub" id="qc-partisipasi-sub">0 dari 4.754 DPT</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">Pimpinan Sementara</div>
+            <div class="kpi-val" id="qc-leader-name" style="font-size:16px; color:#d97706;">Menunggu Data</div>
+            <div class="kpi-sub" id="qc-leader-margin">-</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:14px; font-weight:bold; margin-bottom:12px;">Perolehan Suara Sah Keseluruhan Desa (Real-Time)</h3>
+          <div id="qc-global-bars"></div>
+        </div>
+
+        <h3 style="font-size:14px; font-weight:bold; margin-bottom:10px;">Rincian Perolehan & Input Saksi per SUBTPS</h3>
+        <div id="qc-subtps-grid" class="grid-3"></div>
+      </section>
+
+      <!-- TAB 5: PROFIL & VISI MISI CALON -->
       <section id="tab-kandidat" class="tab-section hidden">
         <div class="card">
-          <h2 style="font-size:15px; font-weight:bold;">Profil, Visi & Misi Calon Kepala Desa Sampang 2027</h2>
-          <p style="font-size:12px; color:#64748b;">Dapat dibacakan atau diperlihatkan kepada warga sesaat sebelum menentukan pilihan survei.</p>
+          <h2 style="font-size:15px; font-weight:bold;">Profil, Nomor Urut, Visi & Misi Calon Kepala Desa Sampang 2027</h2>
+          <p style="font-size:12px; color:#64748b;">Nomor urut dan nama calon dapat disesuaikan setelah penetapan resmi tanpa mengubah data survei yang sudah masuk.</p>
         </div>
         <div id="kandidat-cards-grid" class="grid-3"></div>
       </section>
 
-      <!-- TAB 5: KINERJA SURVEYOR (KHUSUS SUPERADMIN, ADMIN, KANDIDAT) -->
+      <!-- TAB 6: KINERJA SURVEYOR -->
       <section id="tab-kinerja" class="tab-section hidden">
         <div class="card">
           <h2 style="font-size:15px; font-weight:bold;">Laporan Keaktifan & Validitas Kinerja Surveyor (Dasar Evaluasi Fee)</h2>
@@ -347,7 +397,7 @@
         </div>
       </section>
 
-      <!-- TAB 6: MANAJEMEN AKUN (KHUSUS SUPERADMIN & ADMIN) -->
+      <!-- TAB 7: MANAJEMEN AKUN -->
       <section id="tab-users" class="tab-section hidden">
         <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
@@ -378,6 +428,40 @@
     </div>
   </div>
 
+  <!-- ================= MODAL INPUT HITUNG CEPAT (QUICK COUNT) ================= -->
+  <div id="qc-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-qc-title" style="font-size:14px; font-weight:bold;">Input Hasil Hitung Cepat</h3>
+          <p id="modal-qc-subtitle" style="font-size:11px; color:#bfdbfe;">Cakupan wilayah & DPT</p>
+        </div>
+        <button onclick="closeQcModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <form id="qc-form" class="modal-body">
+        <input type="hidden" id="qc-subtps-id">
+        <div id="qc-dynamic-inputs"></div>
+        <div class="form-group">
+          <label style="color:#e11d48;">Suara Tidak Sah / Rusak</label>
+          <input type="number" id="qc-input-tidaksah" min="0" oninput="updateQcModalTotal()" class="input" required>
+        </div>
+        <div style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px; display:flex; justify-content:space-between; font-size:12px;">
+          <span>Total Suara Masuk: <strong id="qc-modal-total">0</strong></span>
+          <span>Batas DPT Resmi: <strong id="qc-modal-dpt">0</strong></span>
+        </div>
+        <div class="form-group">
+          <label>Foto Bukti Papan Plano / Form C1-Hasil (Sangat Disarankan)</label>
+          <input type="file" id="qc-foto-file" accept="image/*" capture="environment" onchange="handleImageFile(this, 'qc-foto-preview', 'qc')" style="font-size:12px;">
+          <div id="qc-foto-preview"></div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" onclick="closeQcModal()" class="btn btn-outline btn-sm">Batal</button>
+          <button type="submit" id="btn-save-qc" class="btn btn-primary btn-sm" style="width:auto;">Kirim Hasil SUBTPS</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= MODAL INPUT SURVEI ================= -->
   <div id="survey-modal" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -389,7 +473,6 @@
         <button onclick="closeSurveyModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
       </div>
       <div class="modal-body">
-        <!-- Visi Misi Calon untuk Warga -->
         <div style="margin-bottom:12px;">
           <button type="button" onclick="toggleVisiMisiInModal()" class="btn btn-warning btn-sm" style="width:100%;">
             Tampilkan Foto, Visi & Misi Calon ke Warga (Sebelum Memilih)
@@ -416,7 +499,6 @@
           <p style="font-size:10px; color:#64748b; margin-top:4px;">*Geser pin biru atau klik langsung lokasi rumah pada peta kecil di atas jika koordinat GPS bergeser.</p>
         </div>
 
-        <!-- Bukti Foto Survei (Opsional) -->
         <div style="background:#f0fdf4; padding:12px; border-radius:10px; border:1px solid #bbf7d0; margin-bottom:12px;">
           <strong style="font-size:12px; color:#166534; display:block; margin-bottom:6px;">Foto Bukti Pelaksanaan Survei (Opsional)</strong>
           <input type="file" id="modal-bukti-file" accept="image/*" capture="environment" onchange="handleImageFile(this, 'modal-bukti-preview', 'bukti')" style="font-size:12px;">
@@ -471,8 +553,8 @@
         <div class="form-group">
           <label>Hak Akses (Role)</label>
           <select id="pet-role" onchange="onPetRoleChange()" class="input">
-            <option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT)</option>
-            <option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Kinerja)</option>
+            <option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT & Saksi SUBTPS)</option>
+            <option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Quick Count)</option>
             <option value="ADMIN">ADMIN (Admin Posko Utama)</option>
           </select>
         </div>
@@ -497,8 +579,10 @@
             <select id="pet-wilayah-rt" class="input">
               <option value="ALL">ALL (Semua RT dalam RW)</option>
               <option value="001">RT 001</option>
+              <option value="01A">RT 01A</option>
               <option value="002">RT 002</option>
               <option value="003">RT 003</option>
+              <option value="03A">RT 03A</option>
               <option value="004">RT 004</option>
               <option value="005">RT 005</option>
               <option value="006">RT 006</option>
@@ -543,18 +627,24 @@
     </div>
   </div>
 
-  <!-- ================= MODAL EDIT VISI MISI KANDIDAT ================= -->
+  <!-- ================= MODAL EDIT NOMOR URUT & VISI MISI KANDIDAT ================= -->
   <div id="kandidat-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:500px;">
       <div class="modal-head">
-        <h3 style="font-size:14px; font-weight:bold;">Edit Profil, Foto, Visi & Misi Calon</h3>
+        <h3 style="font-size:14px; font-weight:bold;">Edit Nomor Urut, Foto, Visi & Misi Calon</h3>
         <button onclick="closeKandidatModal()" style="background:none; border:none; color:#fff; font-size:20px; cursor:pointer;">&times;</button>
       </div>
       <form id="kandidat-form" class="modal-body">
         <input type="hidden" id="kand-row" value="0">
-        <div class="form-group">
-          <label>Nama Calon Kepala Desa</label>
-          <input type="text" id="kand-nama" class="input" required>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Nomor Urut Resmi</label>
+            <input type="number" id="kand-nourut" min="1" max="10" class="input" required>
+          </div>
+          <div class="form-group">
+            <label>Nama Calon Kepala Desa</label>
+            <input type="text" id="kand-nama" class="input" required>
+          </div>
         </div>
         <div class="form-group">
           <label>Foto Resmi Calon (Opsional)</label>
@@ -579,7 +669,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-
     // ================= KONFIGURASI URL GOOGLE APPS SCRIPT API =================
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw2UKky3BqwwG9MN7CklxzafMAe46qkSzqjtm8gBCH_uGk0w3JCXCzXkhItRK6C7_b2/exec';
 
@@ -602,11 +691,12 @@
     let kandidatList = [];
     let votersList = [];
     let petugasList = [];
+    let quickCountList = [];
     let householdsMap = {};
     let currentPage = 1;
     const ITEMS_PER_PAGE = 24;
 
-    let tempImages = { bukti: '', petugas: '', own: '', kandidat: '' };
+    let tempImages = { bukti: '', petugas: '', own: '', kandidat: '', qc: '' };
     let mainMap = null, markersLayer = null, isSatellite = false, osmTile = null, satTile = null;
     let miniMap = null, miniMarker = null, activeHousehold = null;
 
@@ -615,7 +705,7 @@
       t.textContent = msg;
       t.style.background = isError ? '#e11d48' : '#059669';
       t.classList.remove('hidden');
-      setTimeout(function() { t.classList.add('hidden'); }, 4000);
+      setTimeout(function() { t.classList.add('hidden'); }, 4500);
     }
 
     function handleImageFile(inputEl, previewId, key) {
@@ -625,7 +715,7 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          const maxDim = 800;
+          const maxDim = 900;
           let w = img.width, h = img.height;
           if (w > maxDim || h > maxDim) {
             if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -634,7 +724,7 @@
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+          const compressed = canvas.toDataURL('image/jpeg', 0.75);
           tempImages[key] = compressed;
           document.getElementById(previewId).innerHTML = '<img src="' + compressed + '" class="preview-img">';
         };
@@ -645,6 +735,19 @@
 
     function getCandidateMeta(id) {
       return kandidatList.find(function(k) { return k.id === id; }) || { id: id, nama: id || 'Belum Disurvei', warna: '#94a3b8', no_urut: '-' };
+    }
+
+    function getSortedActiveCandidates() {
+      return kandidatList
+        .filter(function(k) { return k.id !== 'UNDECIDED'; })
+        .sort(function(a, b) { return (Number(a.no_urut) || 99) - (Number(b.no_urut) || 99); });
+    }
+
+    function getQcVotesByCandId(qcRow, candId) {
+      if (candId === 'CALON_1') return Number(qcRow.c1) || 0;
+      if (candId === 'CALON_2') return Number(qcRow.c2) || 0;
+      if (candId === 'CALON_3') return Number(qcRow.c3) || 0;
+      return 0;
     }
 
     // LOGIN HANDLER
@@ -673,6 +776,7 @@
             kandidatList = res.data.kandidat || [];
             votersList = res.data.voters || [];
             petugasList = res.data.petugas || [];
+            quickCountList = res.data.quickCount || [];
             document.getElementById('login-user').value = '';
             document.getElementById('login-pin').value = '';
             initApp(res.data.center || { lat: -7.5625, lng: 109.1985 });
@@ -693,6 +797,7 @@
       currentUser = null;
       votersList = [];
       petugasList = [];
+      quickCountList = [];
       document.getElementById('login-user').value = '';
       document.getElementById('login-pin').value = '';
       document.getElementById('login-status').textContent = 'Sistem Terbatas Tim Pemenangan & Posko Desa Sampang';
@@ -717,10 +822,13 @@
           kandidatList = data.kandidat || [];
           votersList = data.voters || [];
           petugasList = data.petugas || [];
+          quickCountList = data.quickCount || [];
+          populateDropdowns();
           rebuildHouseholds();
           updateSurveyStats();
           renderHouseholdList();
           renderKandidatProfiles();
+          renderQuickCount();
           recalculateAnalytics();
           if (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN' || currentUser.role === 'KANDIDAT') renderKinerjaSurveyor();
           if (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN') renderPetugasTable();
@@ -728,7 +836,7 @@
             mainMap.invalidateSize();
             updateMapMarkers();
           }
-          showToast('Data berhasil disinkronkan!', false);
+          showToast('Data survei & Hitung Cepat berhasil disinkronkan!', false);
         })
         .catch(function(err) {
           btn.disabled = false;
@@ -763,12 +871,13 @@
       updateSurveyStats();
       renderHouseholdList();
       renderKandidatProfiles();
+      renderQuickCount();
       initMainMap(center);
       recalculateAnalytics();
       if (isManager || isKandidat) renderKinerjaSurveyor();
       if (isManager) renderPetugasTable();
 
-      switchTab(isKandidat ? 'tab-sim' : 'tab-survey');
+      switchTab(isKandidat ? 'tab-qc' : 'tab-survey');
     }
 
     function populateDropdowns() {
@@ -789,6 +898,7 @@
       const mCal = document.getElementById('map-filter-calon');
       const sCal = document.getElementById('sim-target-calon');
       const bCal = document.getElementById('bulk-calon');
+      const prevTarget = sCal.value;
       mCal.innerHTML = '<option value="ALL">Semua Calon</option>';
       sCal.innerHTML = '';
       bCal.innerHTML = '';
@@ -796,12 +906,20 @@
       const leg = document.getElementById('map-legend');
       leg.innerHTML = '<strong>Legenda Peta:</strong>';
 
-      kandidatList.forEach(function(k) {
-        mCal.innerHTML += '<option value="' + k.id + '">' + k.nama + '</option>';
-        bCal.innerHTML += '<option value="' + k.id + '">' + k.nama + '</option>';
-        if (k.id !== 'UNDECIDED') sCal.innerHTML += '<option value="' + k.id + '">' + k.nama + '</option>';
-        leg.innerHTML += '<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:50%;background:' + k.warna + ';display:inline-block;"></span>' + k.nama + '</span>';
+      const sortedAll = kandidatList.slice().sort(function(a, b) {
+        if (a.id === 'UNDECIDED') return 1;
+        if (b.id === 'UNDECIDED') return -1;
+        return (Number(a.no_urut) || 99) - (Number(b.no_urut) || 99);
       });
+
+      sortedAll.forEach(function(k) {
+        const label = k.id === 'UNDECIDED' ? k.nama : ('No. ' + k.no_urut + ' - ' + k.nama);
+        mCal.innerHTML += '<option value="' + k.id + '">' + label + '</option>';
+        bCal.innerHTML += '<option value="' + k.id + '">' + label + '</option>';
+        if (k.id !== 'UNDECIDED') sCal.innerHTML += '<option value="' + k.id + '">' + label + '</option>';
+        leg.innerHTML += '<span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:11px;height:11px;border-radius:50%;background:' + k.warna + ';display:inline-block;"></span>' + label + '</span>';
+      });
+      if (prevTarget) sCal.value = prevTarget;
     }
 
     function onSurveyRwChange() {
@@ -827,15 +945,206 @@
         setTimeout(function() { mainMap.invalidateSize(); updateMapMarkers(); }, 150);
       }
       if (id === 'tab-sim') recalculateAnalytics();
+      if (id === 'tab-qc') renderQuickCount();
       if (id === 'tab-kinerja') renderKinerjaSurveyor();
       if (id === 'tab-users' && (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN')) renderPetugasTable();
+    }
+
+    // ================= HITUNG CEPAT (QUICK COUNT 5 SUBTPS) =================
+    function renderQuickCount() {
+      const sortedCands = getSortedActiveCandidates();
+
+      let totDpt = 0, sumTidakSah = 0, reportedCount = 0;
+      const sumByCand = {};
+      sortedCands.forEach(function(c) { sumByCand[c.id] = 0; });
+
+      quickCountList.forEach(function(q) {
+        totDpt += q.dpt;
+        sumTidakSah += q.tidak_sah;
+        sortedCands.forEach(function(c) {
+          sumByCand[c.id] += getQcVotesByCandId(q, c.id);
+        });
+        if (q.total_masuk > 0 || q.status === 'TERVERIFIKASI' || q.status === 'MASUK') reportedCount++;
+      });
+
+      let totSah = 0;
+      sortedCands.forEach(function(c) { totSah += sumByCand[c.id]; });
+      const totMasuk = totSah + sumTidakSah;
+      const partPct = totDpt > 0 ? ((totMasuk / totDpt) * 100).toFixed(1) : '0.0';
+      const tsPct = totMasuk > 0 ? ((sumTidakSah / totMasuk) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('qc-subtps-progress').textContent = reportedCount + ' / ' + quickCountList.length + ' SUBTPS Masuk';
+      document.getElementById('qc-total-sah').textContent = totSah.toLocaleString('id-ID') + ' Suara';
+      document.getElementById('qc-sah-sub').textContent = 'Dari ' + totMasuk.toLocaleString('id-ID') + ' total surat suara masuk';
+      document.getElementById('qc-total-tidaksah').textContent = sumTidakSah.toLocaleString('id-ID') + ' Suara';
+      document.getElementById('qc-tidaksah-pct').textContent = tsPct + '% dari total suara masuk';
+      document.getElementById('qc-partisipasi-pct').textContent = partPct + '%';
+      document.getElementById('qc-partisipasi-sub').textContent = totMasuk.toLocaleString('id-ID') + ' dari ' + totDpt.toLocaleString('id-ID') + ' DPT';
+
+      const ranked = sortedCands.map(function(c) {
+        return { meta: c, votes: sumByCand[c.id] };
+      }).sort(function(a, b) { return b.votes - a.votes; });
+
+      if (totSah > 0 && ranked.length > 0) {
+        const diff = ranked.length > 1 ? (ranked[0].votes - ranked[1].votes) : ranked[0].votes;
+        const winPct = ((ranked[0].votes / totSah) * 100).toFixed(1);
+        document.getElementById('qc-leader-name').textContent = 'No. ' + ranked[0].meta.no_urut + ' ' + ranked[0].meta.nama + ' (' + winPct + '%)';
+        document.getElementById('qc-leader-margin').textContent = 'Unggul +' + diff.toLocaleString('id-ID') + ' suara dari peringkat 2';
+      } else {
+        document.getElementById('qc-leader-name').textContent = 'Menunggu Data TPS';
+        document.getElementById('qc-leader-margin').textContent = 'Belum ada suara masuk';
+      }
+
+      document.getElementById('qc-global-bars').innerHTML = sortedCands.map(function(c) {
+        const v = sumByCand[c.id];
+        const pct = totSah > 0 ? ((v / totSah) * 100).toFixed(2) : '0.00';
+        return '<div style="margin-bottom:14px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:bold;">' +
+            '<span>No. ' + c.no_urut + ' — ' + c.nama + '</span>' +
+            '<span>' + v.toLocaleString('id-ID') + ' Suara (' + pct + '%)</span>' +
+          '</div>' +
+          '<div class="bar-bg" style="height:16px;"><div class="bar-fill" style="width:' + pct + '%; background:' + c.warna + ';"></div></div>' +
+        '</div>';
+      }).join('');
+
+      const isManager = (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN');
+      const isReadOnly = (currentUser.role === 'KANDIDAT');
+
+      document.getElementById('qc-subtps-grid').innerHTML = quickCountList.map(function(q) {
+        let sah = 0;
+        sortedCands.forEach(function(c) { sah += getQcVotesByCandId(q, c.id); });
+
+        const isVerified = (q.status === 'TERVERIFIKASI');
+        let stBadge = '<span class="badge" style="background:#e2e8f0;color:#475569;">Belum Input</span>';
+        if (isVerified) stBadge = '<span class="badge badge-green">TERVERIFIKASI POSKO</span>';
+        else if (q.status === 'MASUK') stBadge = '<span class="badge badge-amber">Data Masuk (Menunggu Verifikasi)</span>';
+
+        const candRows = sortedCands.map(function(c) {
+          const v = getQcVotesByCandId(q, c.id);
+          const pct = sah > 0 ? Math.round((v / sah) * 100) : 0;
+          return '<div class="member-row"><span>No. ' + c.no_urut + ' — ' + c.nama + '</span><strong>' + v + ' (' + pct + '%)</strong></div>';
+        }).join('');
+
+        const canEdit = !isReadOnly && (!isVerified || isManager);
+
+        return '<div class="qc-card ' + (isVerified ? 'verified' : '') + '">' +
+          '<div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+              '<strong style="font-size:14px; color:#1e3a8a;">' + q.nama + '</strong>' +
+              stBadge +
+            '</div>' +
+            '<div style="font-size:11px; color:#64748b; margin-bottom:8px;">' + q.wilayah + ' • <b>DPT: ' + q.dpt + '</b></div>' +
+            '<div style="background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0; font-size:12px; margin-bottom:8px;">' +
+              candRows +
+              '<div class="member-row" style="color:#e11d48;"><span>Tidak Sah</span><strong>' + q.tidak_sah + '</strong></div>' +
+              '<div class="member-row" style="background:#eff6ff; padding:4px; border-radius:4px;"><span>Total Masuk</span><strong>' + q.total_masuk + ' / ' + q.dpt + '</strong></div>' +
+            '</div>' +
+            (q.foto_c1 ? '<div style="margin-bottom:8px;"><a href="' + q.foto_c1 + '" target="_blank" class="badge badge-purple" style="text-decoration:none;">Lihat Bukti Foto C1-Plano &rarr;</a></div>' : '') +
+            (q.saksi ? '<div style="font-size:10px; color:#64748b; margin-bottom:8px;">Input: ' + q.saksi + ' (' + q.waktu + ')</div>' : '') +
+          '</div>' +
+          '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+            (canEdit ? '<button onclick="openQcModal(\'' + q.id + '\')" class="btn btn-primary btn-sm" style="flex:1;">' + (q.total_masuk > 0 ? 'Edit / Update Suara' : 'Input Suara SUBTPS') + '</button>' : '') +
+            (isManager && q.total_masuk > 0 && !isVerified ? '<button onclick="toggleVerifyQc(\'' + q.id + '\', \'TERVERIFIKASI\')" class="btn btn-success btn-sm">Verifikasi</button>' : '') +
+            (isManager && isVerified ? '<button onclick="toggleVerifyQc(\'' + q.id + '\', \'MASUK\')" class="btn btn-outline btn-sm">Buka Kunci</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openQcModal(subtpsId) {
+      const q = quickCountList.find(function(x) { return x.id === subtpsId; });
+      if (!q) return;
+      tempImages.qc = q.foto_c1 || '';
+      document.getElementById('qc-subtps-id').value = q.id;
+      document.getElementById('modal-qc-title').textContent = 'Input Hitung Cepat — ' + q.nama;
+      document.getElementById('modal-qc-subtitle').textContent = q.wilayah + ' (DPT Resmi: ' + q.dpt + ')';
+
+      const sortedCands = getSortedActiveCandidates();
+      document.getElementById('qc-dynamic-inputs').innerHTML = sortedCands.map(function(c) {
+        const curVal = getQcVotesByCandId(q, c.id);
+        return '<div class="form-group">' +
+          '<label>No. ' + c.no_urut + ' — ' + c.nama + ' (Suara Sah)</label>' +
+          '<input type="number" class="input qc-cand-input" data-candid="' + c.id + '" value="' + curVal + '" min="0" oninput="updateQcModalTotal()" style="font-size:16px; font-weight:bold;" required>' +
+        '</div>';
+      }).join('');
+
+      document.getElementById('qc-input-tidaksah').value = q.tidak_sah || 0;
+      document.getElementById('qc-modal-dpt').textContent = q.dpt;
+      document.getElementById('qc-foto-file').value = '';
+      document.getElementById('qc-foto-preview').innerHTML = q.foto_c1 ? '<img src="' + q.foto_c1 + '" class="preview-img">' : '';
+
+      updateQcModalTotal();
+      document.getElementById('qc-modal').classList.remove('hidden');
+    }
+
+    function closeQcModal() { document.getElementById('qc-modal').classList.add('hidden'); }
+
+    function updateQcModalTotal() {
+      let tot = 0;
+      document.querySelectorAll('.qc-cand-input').forEach(function(inp) {
+        tot += Number(inp.value) || 0;
+      });
+      tot += Number(document.getElementById('qc-input-tidaksah').value) || 0;
+      const dpt = Number(document.getElementById('qc-modal-dpt').textContent) || 0;
+      const el = document.getElementById('qc-modal-total');
+      el.textContent = tot;
+      el.style.color = tot > dpt ? '#e11d48' : '#059669';
+    }
+
+    document.getElementById('qc-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const votesMap = { CALON_1: 0, CALON_2: 0, CALON_3: 0 };
+      document.querySelectorAll('.qc-cand-input').forEach(function(inp) {
+        const cid = inp.getAttribute('data-candid');
+        votesMap[cid] = Number(inp.value) || 0;
+      });
+
+      const btn = document.getElementById('btn-save-qc');
+      btn.disabled = true; btn.textContent = 'Mengirim...';
+      callGasApi('saveQuickCount', {
+        authUser: currentUser,
+        qcData: {
+          id: document.getElementById('qc-subtps-id').value,
+          c1: votesMap.CALON_1,
+          c2: votesMap.CALON_2,
+          c3: votesMap.CALON_3,
+          tidak_sah: Number(document.getElementById('qc-input-tidaksah').value) || 0,
+          foto_c1: tempImages.qc
+        }
+      }).then(function(res) {
+        btn.disabled = false; btn.textContent = 'Kirim Hasil SUBTPS';
+        if (res && res.success) {
+          quickCountList = res.quickCount || [];
+          renderQuickCount();
+          closeQcModal();
+          showToast(res.message, false);
+        } else {
+          showToast(res ? res.message : 'Gagal menyimpan.', true);
+        }
+      }).catch(function(err) {
+        btn.disabled = false; btn.textContent = 'Kirim Hasil SUBTPS';
+        showToast('Error: ' + err.message, true);
+      });
+    });
+
+    function toggleVerifyQc(subtpsId, status) {
+      callGasApi('verifyQuickCount', { authUser: currentUser, subtpsId: subtpsId, status: status })
+        .then(function(res) {
+          if (res && res.success) {
+            quickCountList = res.quickCount || [];
+            renderQuickCount();
+            showToast(res.message, false);
+          } else {
+            showToast(res ? res.message : 'Gagal.', true);
+          }
+        });
     }
 
     // ================= PROFIL & VISI MISI KANDIDAT =================
     function renderKandidatProfiles() {
       const isManager = (currentUser.role === 'SUPERADMIN' || currentUser.role === 'ADMIN');
       const grid = document.getElementById('kandidat-cards-grid');
-      const cands = kandidatList.filter(function(k) { return k.id !== 'UNDECIDED'; });
+      const cands = getSortedActiveCandidates();
 
       grid.innerHTML = cands.map(function(k) {
         const photo = k.foto || 'icon-192.png';
@@ -850,7 +1159,7 @@
           '<div style="padding:14px; font-size:12px;">' +
             '<div style="margin-bottom:8px;"><strong>VISI:</strong><p style="color:#334155; margin-top:2px;">' + (k.visi || 'Belum diisi.') + '</p></div>' +
             '<div style="margin-bottom:10px;"><strong>MISI:</strong><p style="color:#334155; white-space:pre-line; margin-top:2px;">' + (k.misi || 'Belum diisi.') + '</p></div>' +
-            (isManager ? '<button onclick="openKandidatModal(' + k.row + ')" class="btn btn-outline btn-sm" style="width:100%;">Edit Foto, Visi & Misi</button>' : '') +
+            (isManager ? '<button onclick="openKandidatModal(' + k.row + ')" class="btn btn-outline btn-sm" style="width:100%;">Edit Nomor Urut, Foto, Visi & Misi</button>' : '') +
           '</div>' +
         '</div>';
       }).join('');
@@ -861,6 +1170,7 @@
       if (!k) return;
       tempImages.kandidat = k.foto || '';
       document.getElementById('kand-row').value = k.row;
+      document.getElementById('kand-nourut').value = k.no_urut || '1';
       document.getElementById('kand-nama').value = k.nama;
       document.getElementById('kand-visi').value = k.visi || '';
       document.getElementById('kand-misi').value = k.misi || '';
@@ -878,6 +1188,7 @@
         authUser: currentUser,
         kandidatData: {
           row: Number(document.getElementById('kand-row').value),
+          no_urut: document.getElementById('kand-nourut').value.trim(),
           nama: document.getElementById('kand-nama').value.trim(),
           visi: document.getElementById('kand-visi').value.trim(),
           misi: document.getElementById('kand-misi').value.trim(),
@@ -889,6 +1200,8 @@
           kandidatList = res.kandidat;
           renderKandidatProfiles();
           populateDropdowns();
+          renderQuickCount();
+          recalculateAnalytics();
           closeKandidatModal();
           showToast(res.message, false);
         } else {
@@ -1047,8 +1360,8 @@
           document.getElementById('pet-role').innerHTML = '<option value="SUPERADMIN">SUPERADMIN (Akun Utama)</option>';
         } else {
           document.getElementById('pet-role').innerHTML =
-            '<option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT)</option>' +
-            '<option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Kinerja)</option>' +
+            '<option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT & Saksi SUBTPS)</option>' +
+            '<option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Quick Count)</option>' +
             '<option value="ADMIN">ADMIN (Admin Posko Utama)</option>';
         }
         document.getElementById('pet-role').value = p.role;
@@ -1063,8 +1376,8 @@
         document.getElementById('pet-username').value = '';
         document.getElementById('pet-pin').value = '';
         document.getElementById('pet-role').innerHTML =
-          '<option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT)</option>' +
-          '<option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Kinerja)</option>' +
+          '<option value="SURVEYOR">SURVEYOR (Petugas Lapangan RW / RT & Saksi SUBTPS)</option>' +
+          '<option value="KANDIDAT">KANDIDAT (Pak Sugeng - Pantau Semua Data & Quick Count)</option>' +
           '<option value="ADMIN">ADMIN (Admin Posko Utama)</option>';
         document.getElementById('pet-role').value = 'SURVEYOR';
         document.getElementById('pet-wilayah-rw').value = '001';
@@ -1246,7 +1559,7 @@
       const box = document.getElementById('modal-visimisi-box');
       box.classList.toggle('hidden');
       if (!box.classList.contains('hidden')) {
-        const cands = kandidatList.filter(function(k) { return k.id !== 'UNDECIDED'; });
+        const cands = getSortedActiveCandidates();
         box.innerHTML = cands.map(function(k) {
           return '<div style="border-bottom:1px solid #fde68a; padding-bottom:8px; margin-bottom:8px; font-size:11px;">' +
             '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +
@@ -1277,9 +1590,18 @@
       document.getElementById('modal-lat').value = activeHousehold.lat || '';
       document.getElementById('modal-lng').value = activeHousehold.lng || '';
 
+      const sortedAll = kandidatList.slice().sort(function(a, b) {
+        if (a.id === 'UNDECIDED') return 1;
+        if (b.id === 'UNDECIDED') return -1;
+        return (Number(a.no_urut) || 99) - (Number(b.no_urut) || 99);
+      });
+
       document.getElementById('modal-members-container').innerHTML = activeHousehold.members.map(function(m, i) {
         const opts = '<option value="">-- Belum Disurvei --</option>' +
-          kandidatList.map(function(k) { return '<option value="' + k.id + '" ' + (m.calon === k.id ? 'selected' : '') + '>' + k.nama + '</option>'; }).join('');
+          sortedAll.map(function(k) {
+            const lbl = k.id === 'UNDECIDED' ? k.nama : ('No. ' + k.no_urut + ' - ' + k.nama);
+            return '<option value="' + k.id + '" ' + (m.calon === k.id ? 'selected' : '') + '>' + lbl + '</option>';
+          }).join('');
         return '<div class="member-survey-row" data-row="' + m.row + '" style="border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:8px;">' +
           '<div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:12px;">' +
             '<strong>' + (i+1) + '. ' + m.nama + ' (' + m.jk + ', ' + m.usia + ' th)</strong>' +
@@ -1507,8 +1829,9 @@
       const targetId = document.getElementById('sim-target-calon').value;
 
       const totalDps = votersList.length;
+      document.getElementById('sim-header-title').textContent = 'Parameter Simulasi Potensi Kemenangan (Data Terinput: ' + totalDps.toLocaleString('id-ID') + ' Pemilih • DPT Resmi: 4.754)';
       const estHadir = Math.round(totalDps * turnout);
-      const activeCands = kandidatList.filter(function(k) { return k.id !== 'UNDECIDED'; });
+      const activeCands = getSortedActiveCandidates();
       const magicNum = Math.floor(estHadir / 2) + 1;
 
       const stats = {};
@@ -1581,7 +1904,7 @@
         const w = Math.round((v / maxVote) * 100);
         return '<div style="margin-bottom:12px;">' +
           '<div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold;">' +
-            '<span>' + k.nama + '</span>' +
+            '<span>No. ' + k.no_urut + ' - ' + k.nama + '</span>' +
             '<span>' + v.toLocaleString('id-ID') + ' Suara (Kuat: ' + stats[k.id].kuat + ', Soft: ' + stats[k.id].soft + ')</span>' +
           '</div>' +
           '<div class="bar-bg"><div class="bar-fill" style="width:' + w + '%; background:' + k.warna + ';"></div></div>' +
@@ -1613,7 +1936,7 @@
         const pills = activeCands.map(function(k) {
           const eff = Math.round(g.byCand[k.id].eff);
           const pct = g.surveyed > 0 ? Math.round((g.byCand[k.id].eff / g.surveyed) * 100) : 0;
-          return '<span class="badge" style="background:' + k.warna + '; color:#fff; margin-right:4px;">' + k.no_urut + ': ' + eff + ' (' + pct + '%)</span>';
+          return '<span class="badge" style="background:' + k.warna + '; color:#fff; margin-right:4px;">No.' + k.no_urut + ': ' + eff + ' (' + pct + '%)</span>';
         }).join('');
 
         const tShare = g.surveyed > 0 ? Math.round(((g.byCand[targetId] ? g.byCand[targetId].eff : 0) / g.surveyed) * 100) : 0;

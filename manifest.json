@@ -1,20 +1,19 @@
 {
   "name": "SIPILKADES Desa Sampang 2027",
   "short_name": "SIPILKADES",
-  "start_url": "https://sipilkades.github.io/timsessugeng/",
+  "description": "Aplikasi Survei Pemilih, Peta Sebaran & Hitung Cepat Pilkades Desa Sampang 2027",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#1e3a8a",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
